@@ -627,6 +627,7 @@
       <div id="places">
         <div class="sec" data-cs="Vzhled mapy">Vzhľad mapy</div>
         <div class="st"><b id="odkrBtn">Neprejdené: oblaky</b><span data-cs="Ťuknutím přepneš, zda je neprošlá krajina zahalená mraky, nebo jen vybledlá a při průchodu se vybarví.">Ťuknutím prepneš, či je neprejdená krajina zahalená oblakmi, alebo len vyblednutá a pri prechode sa vyfarbí.</span></div>
+        <div class="st"><b id="palBtn">Farby: sýte</b><span id="palNote"></span></div>
         <div class="st"><b id="zivotBtn">Živá mapa: zapnutá</b><span data-cs="Po mapě létají ptáci, po řekách a rybnících plují plachetnice a čluny, drak občas zakrouží u své skály a v noci tančí bludičky. Ťuknutím vypneš (šetří baterii).">Po mape lietajú vtáky, po riekach a rybníkoch plávajú plachetnice a člnky, drak občas zakrúži pri svojej skale a v noci tancujú bludičky. Ťuknutím vypneš (šetrí batériu).</span></div>
         <div class="st"><b id="zvukBtn">Zvuky krajiny: vypnuté</b><span data-cs="Kohout ráno ve vsi, zvony v poledne u kostela, šum lesa ve větru, kukačka, sova a občas vlci v noci, cvrčci v létě, déšť. Podle toho, co je kolem středu mapy, podle hodiny a skutečného počasí. Ťuknutím zapneš.">Kohút ráno v dedine, zvony na poludnie pri kostole, šum lesa vo vetre, kukučka, sova a občas vlky v noci, cvrčky v lete, dážď. Podľa toho, čo je okolo stredu mapy, podľa hodiny a skutočného počasia. Ťuknutím zapneš.</span></div>
         <div class="st"><b id="nocBtn">Noc na mape: podľa slnka</b><span data-cs="Po západu slunce mapa ztmavne, okna domů svítí a poutník nese lucernu. Ťuknutím přepneš: podle slunce, vypnutá, stále.">Po západe slnka mapa stmavne, okná domov svietia a pútnik nesie lampáš. Ťuknutím prepneš: podľa slnka, vypnutá, stále.</span></div>
@@ -656,9 +657,9 @@
         <div class="sec" data-cs="Aplikace">Appka</div>
         <div class="st"><b id="jazykBtn">Jazyk: slovenčina</b><span id="jazykNote">Ťuknutím prepneš appku do češtiny.</span></div>
         <div class="st"><b id="introBtn" data-cs="Jak se putuje">Ako sa putuje</b><span data-cs="krátký úvod pro nového poutníka">krátky úvod pre nového pútnika</span></div>
+        <div class="st app"><b id="verziaBtn">Skontrolovať novú verziu</b><span id="verziaNote"></span></div>
         <div class="sec" id="testHd" data-cs="Věci na zkoušení ▸">Veci na skúšanie ▸</div>
         <div id="testBox">
-          <button id="palBtn" data-cs="Barvy">Farby</button>
           <button id="fogToggle" data-cs="Skrýt mraky">Skryť oblaky</button>
           <div class="offNote" data-cs="Přenést poutníka:">Preniesť pútnika:</div>
           <button data-c="18.044,48.894,12.3">Trenčín</button>
@@ -1555,7 +1556,14 @@ function applyPalette(name) {
   set('water-pool', 'line-color', pal.pool[0]); set('water-pool', 'line-opacity', pal.pool[1]);
   set('river', 'line-color', pal.waterBg);
   tonMapy();
-  document.getElementById('palBtn').textContent = name === 'vivid' ? jz('Farby: sýte', 'Barvy: syté') : jz('Farby: tlmené', 'Barvy: tlumené');
+  palText();
+}
+// Nastavenia -> Vzhľad mapy -> Farby: sýte alebo tlmené (pamätá sa v `pal`, prepína sa hneď, bez načítania)
+function palText() {
+  const v = palName === 'vivid', b = document.getElementById('palBtn'), n = document.getElementById('palNote'); if (!b) return;
+  b.textContent = v ? jz('Farby: sýte', 'Barvy: syté') : jz('Farby: tlmené', 'Barvy: tlumené');
+  if (n) n.textContent = v ? jz('Zelenšie lesy, modrozelená voda a teplejšie polia. Ťuknutím prepneš na tlmené farby, ako na vyblednutej starej mape.', 'Zelenější lesy, modrozelená voda a teplejší pole. Ťuknutím přepneš na tlumené barvy, jako na vybledlé staré mapě.')
+    : jz('Vyblednutá sépia ako na starej mape. Ťuknutím prepneš na sýte farby: zelenšie lesy, modrozelenú vodu a teplejšie polia.', 'Vybledlá sépie jako na staré mapě. Ťuknutím přepneš na syté barvy: zelenější lesy, modrozelenou vodu a teplejší pole.');
 }
 
 // ---------- písmo ----------
@@ -3934,6 +3942,7 @@ function startWalker() {
 }
 let moveT2 = 0;
 document.getElementById('palBtn').onclick = () => applyPalette(palName === 'vivid' ? 'muted' : 'vivid');
+palText();
 document.getElementById('fogToggle').onclick = e => { fog.on = !fog.on; e.target.textContent = fog.on ? jz('Skryť oblaky', 'Skrýt mraky') : jz('Ukázať oblaky', 'Ukázat mraky'); updateClouds(true); };
 document.getElementById('fogReset').onclick = () => {
   fog.path = [pos.slice()]; fog.extra = []; opened = new Set(); met = new Set(); odkr.clear(); odkrN = [0, 0];
@@ -13518,6 +13527,42 @@ function listokUkaz(nadpis, riadky, ms = 14000, klik) {
   el.textContent = ''; el.append(mk('b', '', nadpis)); for (const r of riadky) el.append(mk('p', '', r));
   el.style.display = 'block'; clearTimeout(listokUkaz.t); listokUkaz.t = setTimeout(() => { el.style.display = 'none'; }, ms);
 }
+// ---------- nová verzia appky ----------
+// Appka stiahnutá zo stránky (nie z Google Play) sa sama neaktualizuje. Raz za necelý deň (najskôr 20 s po otvorení, keď nesvieti iný
+// lístok) si preto pozrie verzia.json na stránke (zapisuje ho web/zostav-web.ps1 z AndroidManifest.xml, novinky z web/novinky.json)
+// a keď je tam novšia verzia, kartograf nechá lístok s novinkami; ťuknutie naň stiahne putnik.apk v prehliadači telefónu
+// (Android ju nainštaluje cez starú, objavy ostanú, lebo podpis je ten istý). Tá istá verzia sa sama ozve najviac raz za tri dni.
+// V Nastaveniach (Appka) je riadok s nainštalovanou verziou a ručnou kontrolou. Na webe sa nekontroluje, stránka je vždy najnovšia;
+// appky 1.0 nevedia povedať svoju verziu (AppGps.verzia pribudlo v 1.1), tie sa nekontrolujú. Na skúšku ?verzia=1 aj v prehliadači.
+const mojaVerzia = () => {
+  try { if (typeof AppGps !== 'undefined' && AppGps.verzia) { const [k, m] = String(AppGps.verzia()).split('|'); if (+k) return { kod: +k, meno: m || k }; } } catch (e) {}
+  const q = new URLSearchParams(location.search).get('verzia'); return q ? { kod: +q || 0, meno: q } : null;
+};
+function verziaListok(v) {
+  try { localStorage.setItem('verziaOzn', JSON.stringify({ kod: v.kod, t: Date.now() })); } catch (e) {}
+  const nov = (v.novinky && (CS ? v.novinky.cs : v.novinky.sk)) || [];
+  listokUkaz(jz('Vyšla nová verzia Pútnika ', 'Vyšla nová verze Pútnika ') + v.meno, [...nov.slice(0, 4).map(x => '· ' + x),
+    jz('Ťukni sem a stiahni ju zo stránky. Nainštaluje sa cez terajšiu a tvoje objavy aj cesty ostanú.', 'Ťukni sem a stáhni ji ze stránky. Nainstaluje se přes stávající a tvé objevy i cesty zůstanou.')],
+    20000, () => { location.href = WEB + 'putnik.apk'; });
+}
+// vráti 'nova', 'aktualna', 'chyba' alebo null (netreba kontrolovať)
+async function verziaSkontroluj(rucne) {
+  const ja = mojaVerzia(); if (!ja) return null;
+  if (!rucne) { try { if (Date.now() - (+localStorage.getItem('verziaKontrola') || 0) < 20 * 36e5) return null; } catch (e) {} }
+  let v; try { const r = await fetch(WEB + 'verzia.json', { cache: 'no-store' }); if (!r.ok) throw 0; v = await r.json(); } catch (e) { return 'chyba'; }
+  try { localStorage.setItem('verziaKontrola', Date.now()); } catch (e) {}
+  if (!v || !(+v.kod > ja.kod)) return 'aktualna';
+  if (!rucne) { try { const o = JSON.parse(localStorage.getItem('verziaOzn') || 'null'); if (o && o.kod === +v.kod && Date.now() - o.t < 3 * 864e5) return 'nova'; } catch (e) {} }
+  verziaListok(v); return 'nova';
+}
+{ const b = document.getElementById('verziaBtn'), n = document.getElementById('verziaNote'), ja = mojaVerzia();
+  const text = () => { b.textContent = jz('Skontrolovať novú verziu', 'Zkontrolovat novou verzi'); n.textContent = (ja ? 'Pútnik ' + ja.meno + '. ' : '') + jz('Appka zo stránky sa sama neaktualizuje, raz za deň sa preto pozrie, či nevyšla nová verzia.', 'Aplikace ze stránky se sama neaktualizuje, jednou denně se proto podívá, zda nevyšla nová verze.'); };
+  text();
+  b.onclick = async () => { n.textContent = jz('Hľadám na stránke…', 'Hledám na stránce…'); const r = await verziaSkontroluj(true);
+    n.textContent = r === 'nova' ? jz('Je tu nová verzia, ťukni na lístok kartografa.', 'Je tu nová verze, ťukni na lístek kartografa.') : r === 'aktualna' ? jz('Máš najnovšiu verziu', 'Máš nejnovější verzi') + (ja ? ' (' + ja.meno + ').' : '.') : r === 'chyba' ? jz('Stránka sa nedá otvoriť, skús to s internetom.', 'Stránka nejde otevřít, zkus to s internetem.') : jz('Túto verziu appky treba raz aktualizovať ručne zo stránky.', 'Tuto verzi aplikace je třeba jednou aktualizovat ručně ze stránky.');
+    if (r === 'nova') closeBook(); };
+  const skus = () => { if (document.hidden) return; const l = document.getElementById('listok'); if (l && l.style.display === 'block') return setTimeout(skus, 15000); verziaSkontroluj(false); };
+  setTimeout(skus, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(skus, 20000); }); }
 // ---------- „Kým mapa ležala zavretá“ ----------
 // Kto mapu otvorí po šiestich a viac hodinách, dostane lístok: aké bolo počasie v dňoch, keď bola zavretá (skutočné, z Open-Meteo po dňoch,
 // najviac týždeň dozadu), čo je v kalendári pútí a jarmokov, či bol medzitým spln a či sa zmenilo ročné obdobie. Na skúšku ?prec=3 (dni).
